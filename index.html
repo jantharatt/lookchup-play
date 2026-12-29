@@ -3,6 +3,7 @@
 <title>ลูกชุบหนีตลาด</title>
 <meta name="claude:search" content="เกมวิ่งสไตล์จิบิ ผู้เล่นเป็นลูกชุบผลไม้หัวโต เลือกและปลดล็อกได้ 5 ตัว หนีให้รอดให้ได้หลายคืนที่สุด แต่ละคืนยากขึ้นและมีเหตุการณ์สุ่ม วิ่งหนีแม่ค้าในตลาดนัด กระโดด สไลด์ เก็บเหรียญ เลือกการ์ดสกิล 1 จาก 3 ใบมาผสมคอมโบ แล้ววิ่งผ่านตลาดเย็น ตลาดน้ำ ตลาดฝนพรำ และตลาดกลางคืน แม่ค้าโผล่มาไล่เป็นช่วงๆ แต่ละตลาดมีลูกเล่นต่างกัน มีแมวถือถุงทองให้ไล่จับ กินถั่วกวนแล้วกระโดดลงหม้อวุ้นเพื่อตัวยักษ์ไล่แม่ค้ากลับ สู้บอสท้ายด่าน มีป้ายสีบอกว่าต้องโดดหรือสไลด์ A cute chibi endless runner with roguelike skill cards and a boss fight, set in a Thai market at sunset.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap">
 <style>
 :root{--ink:#4a1537;--cream:#fff6e3;--pink:#ff4f87;--teal:#0f9c96;--sun:#ffc93c}
@@ -12,9 +13,12 @@ body{margin:0;background:#f8c39c;color:var(--ink);color-scheme:light;font:500 16
 button{font:inherit;font-weight:700;color:inherit;border:3px solid var(--ink);border-radius:18px;background:var(--cream);cursor:pointer;min-height:48px;touch-action:manipulation}
 button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 h1,h2,p{margin:0}[hidden]{display:none!important}
+/* เวทีเกม: มือถือที่ถือแนวตั้งจะหมุนทั้งเกมเป็นแนวนอนให้เอง */
+#app{position:fixed;inset:0;container:stage/size;overflow:hidden}
+@media (orientation:portrait) and (pointer:coarse) and (max-width:900px){#app{inset:0 auto auto 0;width:100vh;width:100dvh;height:100vw;height:100dvw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style></head><body><div id="app">
 <canvas id="c" aria-label="สนามเกม"></canvas>
 
 <style>
@@ -31,8 +35,11 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #pads{position:fixed;inset:auto 0 0;padding:0 16px max(18px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;pointer-events:none}
 #pads button{pointer-events:auto;width:clamp(112px,34vw,170px);height:clamp(58px,13vh,96px);font-size:20px;touch-action:none;border-radius:26px;box-shadow:0 5px 0 var(--ink)}
 #pads button.on{transform:translateY(5px);box-shadow:none}
-@media(max-width:560px){#hud .row{flex-wrap:wrap}#hud .row:not(.two) .bar{flex:1 0 100%;order:9}#bM{margin-left:auto}}
+@container stage (max-width:560px){#hud .row{flex-wrap:wrap}#hud .row:not(.two) .bar{flex:1 0 100%;order:9}#bM{margin-left:auto}}
 #pads button.cue{border-color:#fff;box-shadow:0 5px 0 var(--ink),0 0 0 7px var(--sun)}
+@container stage (max-height:480px){#hud{display:flex;align-items:center;gap:8px;padding:8px 12px}#hud .row{display:contents}#hud .bar{order:1;flex:1 1 0;height:26px}#hud .row:not(.two) .bar{flex:1.5 1 0;order:0}#hud .bar b{line-height:20px;white-space:nowrap}
+ #coin{order:2;font-size:14px}#score{display:none}#bM{order:3;margin:0}#bP{order:4}#hud button{width:44px;flex:none}#own{position:absolute;top:58px;left:12px;gap:3px}#own span{width:26px;height:26px;padding:2px}
+ #pads{padding:0 12px max(10px,env(safe-area-inset-bottom))}#pads button{width:clamp(120px,24cqw,180px);height:64px}}
 #bJ{background:var(--pink);color:#fff}#bS{background:var(--teal);color:#fff}
 </style>
 <div id="hud" hidden>
@@ -44,7 +51,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div id="pads" hidden><button id="bS">สไลด์</button><button id="bJ">กระโดด</button></div>
 
 <style>
-.ov{position:fixed;inset:0;display:grid;padding:20px 16px;justify-items:center;overflow:auto}
+.ov{touch-action:manipulation;position:fixed;inset:0;display:grid;padding:20px 16px;justify-items:center;overflow:auto}
 #menu{align-content:space-between;text-align:center}
 #menu h1{font-size:clamp(38px,9vw,68px);line-height:1.15;color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;padding-top:1vh}
 #menu .in{display:grid;gap:10px;justify-items:center}
@@ -68,27 +75,28 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .card b{font-size:20px;line-height:1.25}.card em{font-style:normal;color:#0a6f6a;font-size:14px}
 .card:hover{background:#fff}
 @keyframes pop{from{transform:translateY(40px) scale(.8);opacity:0}}
-@media(max-width:620px){#pick{grid-template-columns:1fr;gap:10px}.card{grid-template-columns:64px minmax(0,1fr);text-align:left;justify-items:start;column-gap:14px;row-gap:2px;padding:12px}.card>span{width:64px;height:64px;grid-row:1/4}}
-@media(max-height:560px){#menu .keys{display:none}#menu .in{gap:6px}#chs button{width:52px;height:54px}}
-@media(max-height:480px){#menu{padding:8px 16px 12px}#menu h1{font-size:36px;padding:0;justify-self:start}#menu .in{grid-template-columns:auto auto;align-items:center;column-gap:16px}#chs{grid-column:1/-1}.panel{padding:12px;gap:6px}.card{padding:8px}.card>span{width:52px;height:52px}#cards{gap:6px}}
+@container stage (max-width:620px) and (min-height:481px){#pick{grid-template-columns:1fr;gap:10px}.card{grid-template-columns:64px minmax(0,1fr);text-align:left;justify-items:start;column-gap:14px;row-gap:2px;padding:12px}.card>span{width:64px;height:64px;grid-row:1/4}}
+@container stage (max-height:560px){#menu .keys{display:none}#menu .in{gap:6px}#chs button{width:52px;height:54px}}
+@container stage (max-height:480px){#menu{padding:8px 16px 12px}#menu h1{font-size:36px;padding:0;justify-self:start}#menu .in{grid-template-columns:auto auto;align-items:center;column-gap:16px}#chs{grid-column:1/-1}.panel{padding:12px 20px;gap:4px 12px;grid-template-columns:1fr 1fr;width:min(100%,520px)}.panel>:is(h2,p,strong){grid-column:1/-1}.panel h2{font-size:25px}.panel strong{font-size:36px}.panel button{width:100%;padding-inline:8px!important;margin-top:4px}.card{padding:8px}.card>span{width:52px;height:52px}#cards{gap:6px}}
 </style>
 <div class="ov" id="menu"><h1>ลูกชุบหนีตลาด</h1><div class="in" id="mIn">
  <div id="chs" role="group" aria-label="เลือกตัวละคร"></div>
  <p class="how" id="chT"></p>
  <button class="go" id="bStart">เริ่มวิ่ง</button>
- <p class="how keys">กระโดด: Space หรือ ↑ (กดซ้ำกลางอากาศได้)<br>สไลด์: กด ↓ ค้าง &nbsp; บนมือถือใช้ปุ่มบนจอ<br>เก็บถั่วกวนให้ครบ แล้วโดดลงหม้อวุ้น = ร่างยักษ์!</p></div></div>
+ <p class="how keys">กระโดด: Space หรือ ↑ (กดซ้ำกลางอากาศได้)<br>สไลด์: กด ↓ ค้าง &nbsp; มือถือ: แตะซ้าย = สไลด์ แตะขวา = โดด<br>เก็บถั่วกวนให้ครบ แล้วโดดลงหม้อวุ้น = ร่างยักษ์!</p></div></div>
 <div class="ov dim" id="cards" hidden><h2>เลือกสกิล 1 ใบ</h2><div id="pick"></div></div>
 <div class="ov dim" id="end" hidden><div class="panel"><h2 id="eT"></h2><p id="eP"></p><strong id="eS"></strong><p id="eB"></p><p id="eW"></p>
  <button class="go" id="bAgain">อีกตา!</button><button id="bChar" style="padding:0 24px">เลือกตัวละคร</button></div></div>
 <div class="ov dim" id="paused" hidden><div class="panel"><h2>พักก่อน</h2><button class="go" id="bRes">เล่นต่อ</button><button id="bQuit" style="padding:0 24px">เริ่มใหม่</button></div></div>
 
+</div>
 <script>
 {
 const $=i=>document.getElementById(i),cv=$('c'),TAU=Math.PI*2,INK='#4a1537';
 const R=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let g=cv.getContext('2d'),mode='menu',W=800,H=450,G=360,K=1;
-function size(){const w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio||1,2);cv.width=w*d;cv.height=h*d;
+function size(){const w=$('app').clientWidth,h=$('app').clientHeight,d=Math.min(devicePixelRatio||1,2);cv.width=w*d;cv.height=h*d;
   K=Math.min(w/480,h/430);W=w/K;H=h/K;G=H-Math.max(96,96+(H-430)*.36);if(mode==='menu')G=Math.min(G,H-($('mIn').offsetHeight+34)/K);K*=d}
 addEventListener('resize',size);size();
 
@@ -325,7 +333,7 @@ function fxStep(dt){for(const f of S.fx){f.l-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.
 const show=(id,on)=>$(id).hidden=!on;
 function screen(m){mode=m;show('menu',m==='menu');show('cards',m==='cards');show('end',m==='end');show('paused',m==='pause');show('hud',m!=='menu');show('pads',m==='run');if(m!=='run'){slideOff();jumpKey=false}if(m==='menu')menu();size()}
 function bank(){const n=Math.round(Math.max(0,S.coins-S.bank)*pay());S.bank=Math.max(S.bank,S.coins);purse+=n;S.got+=n;keep();return n}
-function start(){wake();if(mode!=='menu')bank();S=fresh();S.oldN=bestN;setNight();own();screen('run')}
+function start(){wake();full_();if(mode!=='menu')bank();S=fresh();S.oldN=bestN;setNight();own();screen('run')}
 function own(){$('own').innerHTML=S.cards.map(k=>`<span title="${CARDS[k].n}">${svg(k)}</span>`).join('')}
 let pickAt=0;
 function endStage(){const pool=Object.keys(CARDS).filter(k=>!has(k)).sort(()=>Math.random()-.5).slice(0,3);
@@ -353,8 +361,16 @@ $('bStart').onclick=go;$('bChar').onclick=()=>{if(!owned.includes(cur))cur='chom
 $('bAgain').onclick=$('bQuit').onclick=start;$('bRes').onclick=$('bP').onclick=pause;
 $('bM').onclick=()=>{mute=!mute;drawMute();try{localStorage.lookchup_mute=mute?'1':'0'}catch{}};
 $('pick').onclick=e=>choose(e.target.closest('.card')?.dataset.k);
-$('bJ').onpointerdown=e=>{e.preventDefault();wake();jumpKey=true;jump()};cv.onpointerdown=()=>{wake();jumpKey=true;jump()};
-for(const x of['pointerup','pointercancel'])addEventListener(x,e=>{if(e.target!==$('bS'))jumpKey=false});
+$('bJ').onpointerdown=e=>{e.preventDefault();wake();jumpKey=true;jump()};
+// แตะจอ: ครึ่งซ้าย = สไลด์ ครึ่งขวา = กระโดด (เมาส์คลิกตรงไหนก็กระโดด)
+let slideId=null;const turned=()=>{const a=$('app').getBoundingClientRect();return a.width<a.height&&$('app').clientWidth>$('app').clientHeight};
+cv.onpointerdown=e=>{wake();const x=turned()?e.clientY/innerHeight:e.clientX/innerWidth;if(e.pointerType!=='mouse'&&x<.45){slideId=e.pointerId;slideOn()}else{jumpKey=true;jump()}};
+for(const x of['pointerup','pointercancel'])addEventListener(x,e=>{if(e.pointerId===slideId){slideId=null;slideOff()}});
+// มือถือ: เต็มจอและล็อกแนวนอนเมื่อเริ่มเล่น (เครื่องที่ไม่รองรับจะข้ามไป)
+let fsAt=-9e9;async function full_(){if(!matchMedia('(pointer:coarse)').matches||document.fullscreenElement)return;fsAt=performance.now();try{await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen_.orientation.lock('landscape')}catch{}}
+const screen_=window.screen;
+
+for(const x of['pointerup','pointercancel'])addEventListener(x,e=>{if(e.target!==$('bS')&&e.pointerId!==slideId)jumpKey=false});
 $('bS').onpointerdown=e=>{e.preventDefault();try{$('bS').setPointerCapture(e.pointerId)}catch{}slideOn()};
 $('bS').onpointerup=$('bS').onpointercancel=$('bS').onlostpointercapture=slideOff;
 addEventListener('contextmenu',e=>e.preventDefault());
@@ -365,7 +381,7 @@ addEventListener('keydown',e=>{const k=e.code;
   if(mode==='cards'&&/^(Digit|Numpad)[1-3]$/.test(k))choose($('pick').children[+k.slice(-1)-1]?.dataset.k);
   if((mode==='menu'||mode==='end')&&k==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();mode==='menu'?go():start()}});
 addEventListener('keyup',e=>{if(['Space','ArrowUp','KeyW'].includes(e.code))jumpKey=false;if(['ArrowDown','KeyS'].includes(e.code))slideOff();if(e.code==='Space'&&mode==='run')e.preventDefault()});
-addEventListener('blur',()=>{slideOff();if(mode==='run')pause()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='run')pause()});
+addEventListener('blur',()=>{slideOff();if(mode==='run'&&performance.now()-fsAt>1500)pause()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='run')pause()});
 
 /* ---------- ภาพวาด ---------- */
 function el(x,y,a,b,f,s=3,r=0){g.beginPath();g.ellipse(x,y,a,b,r,0,TAU);if(f){g.fillStyle=f;g.fill()}if(s){g.lineWidth=s;g.strokeStyle=INK;g.stroke()}}
